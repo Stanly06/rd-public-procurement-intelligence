@@ -1,11 +1,12 @@
 # Prueba local: API simulada con datos sintéticos y casos conocidos; ejecuta los notebooks sin cambios en Spark + Delta
-import datetime as dt, json, os, pathlib, random, shutil, threading
+import csv, datetime as dt, io, json, time, os, pathlib, random, shutil, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 RAIZ = pathlib.Path(__file__).resolve().parents[1]; T = pathlib.Path("/tmp/prueba_compras"); shutil.rmtree(T, ignore_errors=True); T.mkdir(); os.chdir(T)
 random.seed(7); Z = lambda d: d.strftime("%Y-%m-%dT%H:%M:%S.123Z"); HOY = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+time.sleep = lambda s: None   # sin esperas entre reintentos
 D = {k: [] for k in ["unidades_compra", "proveedores", "contratos", "procesos", "ofertas"]}
 for u in range(1, 26): D["unidades_compra"].append(dict(codigo_unidad_compra=u, unidad_compra=f"Institución {u}", acronimo=f"INS{u}", tipo="Institución", estado="ACTIVA"))
 for r in range(1, 301): D["proveedores"].append(dict(rpe=r, tipo_persona="Persona Física" if r % 10 == 0 else "Persona Jurídica", es_mipyme="Si", provincia="SANTIAGO", fecha_creacion_empresa="2015-01-01T00:00:00Z", fecha_registro_rpe="2016-01-01T00:00:00Z", campo_privado="no debe guardarse"))
@@ -32,7 +33,13 @@ ordenar(); CUENTA = {}
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        u = urlparse(self.path); r = u.path.split("/")[-1]; q = parse_qs(u.query); l, p = int(q["limit"][0]), int(q["page"][0]); CUENTA[r] = CUENTA.get(r, 0) + 1; d = D[r]
+        u = urlparse(self.path); r = u.path.split("/")[-1]; q = parse_qs(u.query); d = D[r]
+        if "tablas" in u.path:
+            s = io.StringIO(); w = csv.writer(s); w.writerow(["RPE", "TIPO_PERSONA", "MIPYME", "PROVINCIA", "FECHA_CREACION_EMPRESA", "FECHA_REGISTRO_RPE", "CAMPO_PRIVADO"])
+            for x in d: w.writerow([x["rpe"], x["tipo_persona"], "Si", "SANTIAGO, RD", x["fecha_creacion_empresa"], x["fecha_registro_rpe"], "no\nguardar"])
+            self.send_response(200); self.end_headers(); self.wfile.write(s.getvalue().encode()); return
+        l, p = int(q["limit"][0]), int(q["page"][0]); CUENTA[r] = CUENTA.get(r, 0) + 1
+        if r == "ofertas" and (p - 1) * l <= 1234 < p * l: self.send_response(500); self.end_headers(); return   # ficha dañada
         b = json.dumps(dict(code=200, hasError=False, payload=dict(content=d[(p - 1) * l:p * l]), page=p, limit=l, totalResults=len(d), pages=-(-len(d) // l))).encode()
         self.send_response(200); self.end_headers(); self.wfile.write(b)
 srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -61,4 +68,5 @@ for n in PASOS[:-1]: correr(n)
 assert u("select count(*) from bronze.api_contratos") == antes + 1 and u(f"select estado from silver.contratos where codigo_contrato='{cambiado}'") == "Cancelado"
 assert CUENTA["contratos"] - paginas < paginas, "la segunda carga no fue incremental"
 for q in sorted((RAIZ / "sql/analytics").glob("*.sql")): print(q.name, spark.sql(q.read_text()).count(), "filas")
+assert u("select count(*) from bronze.api_ofertas") >= len(D["ofertas"]) - 1, "se perdió más de la ficha dañada"
 print("TODO OK")
