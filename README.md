@@ -8,7 +8,7 @@ Proyecto de ingeniería de datos e inteligencia de negocios que convierte los da
 
 [Documentación](docs/README.md) · [Requerimientos](docs/01_Business_Requirements_Document.md) · [KPI](docs/02_Business_Questions_KPI_Catalog.md) · [Hipótesis](docs/03_Hypotheses.md) · [Preguntas en SQL](sql/analytics/README.md)
 
-> **Estado: pipeline en operación.** Databricks procesó los 698,307 contratos y los resultados coinciden en 15 de 15 [controles independientes](docs/06_Data_Quality.md). Faltan el informe de Power BI y la plataforma web. La carga del CSV es manual, porque la fuente bloquea las descargas automáticas.
+> **Estado: en actualización.** La primera versión procesó el CSV oficial (698,307 contratos) y coincidió en 15 de 15 [controles independientes](docs/06_Data_Quality.md). La segunda usa la API oficial, se ejecuta cada lunes y agrega señales de riesgo; su primera carga completa está pendiente de validar. Las cifras de esta página son de la primera versión.
 
 ## El problema
 
@@ -21,8 +21,9 @@ El Estado dominicano publica sus contratos, pero el archivo no trae columna de i
 | **698,307** contratos | Marzo de 2015 a junio de 2026 |
 | **31,812** proveedores | Identificados por su RPE |
 | **673** prefijos de institución | Extraídos del código de proceso |
-| **22** preguntas de negocio | 19 sobre hechos y 3 escenarios hipotéticos |
-| **12** reglas de calidad | 8 críticas, que detienen el pipeline |
+| **28** preguntas de negocio | 19 sobre hechos, 3 escenarios y 6 de [auditoría](docs/08_Risk_Signals_Methodology.md) |
+| **14** reglas de calidad | 9 críticas, que detienen el pipeline |
+| **8** señales de riesgo | Por contrato; indican qué revisar, no prueban irregularidades |
 
 ## Primeros hallazgos del perfilado
 
@@ -37,12 +38,12 @@ Son montos contratados y nominales, no pagos. Una señal indica dónde revisar, 
 
 ```mermaid
 flowchart LR
-    A[CSV oficial<br/>DGCP] -->|carga + SHA-256| B[(Bronce<br/>texto original)]
+    A[API oficial<br/>DGCP] -->|cada lunes,<br/>incremental| B[(Bronce<br/>texto original)]
     B -->|tipos, zona horaria,<br/>modalidad, privacidad| C[(Plata<br/>contratos)]
     B -.->|motivo| R[(Rechazados)]
-    C --> D[(Oro<br/>modelo estrella + KPI)]
-    D --> Q{{12 reglas<br/>de calidad}}
-    Q --> S[22 preguntas SQL]
+    C --> D[(Oro<br/>modelo estrella, KPI<br/>y señales de riesgo)]
+    D --> Q{{14 reglas<br/>de calidad}}
+    Q --> S[28 preguntas SQL]
     Q --> P[Power BI]
 ```
 
@@ -66,8 +67,9 @@ flowchart LR
 | Perfilado de la fuente | Completa |
 | Notebooks Bronce, Plata, Oro y calidad | Completos |
 | Ejecución en Databricks y validación | Completa |
-| 22 preguntas en SQL | Completas, con datos reales |
-| Nombres de instituciones y modalidades | Pendiente |
+| Preguntas en SQL | 22 respondidas con datos reales; 6 de auditoría por ejecutar |
+| Ingesta automática por API y señales de riesgo | Primera carga por validar |
+| Nombres de instituciones y modalidades | Incluidos en la ingesta por API |
 | Informe de Power BI y plataforma web | Pendiente |
 
 **Fuente:** [DGCP, datos.gob.do](https://datos.gob.do/dataset/adjudicaciones-secp), licencia ODbL. Proyecto independiente, sin relación con la DGCP.

@@ -35,9 +35,16 @@
 | ESC-002 | Trámites evitables | Contratos repetidos − grupos | `senal_compras_repetidas` |
 | ESC-003 | Sensibilidad a extremos | Monto extremo / monto total | `kpi_anual` |
 
+| RIE-001 | Frecuencia de cada señal | % de contratos evaluados con la señal activa | `riesgo_anual.pct_r1` … `pct_r8` |
+| RIE-002 | Prioridad alta por institución | % de contratos con 3 señales o más | `riesgo_institucion_anual.pct_prioridad_alta` |
+| RIE-003 | Un solo oferente por institución | % de contratos evaluados | `riesgo_institucion_anual.pct_r1` |
+| RIE-004 | Expedientes por revisar | Contratos con 3 señales o más | `riesgo_contrato` |
+| RIE-005 | Acumulación bajo el tope | Contratos por tramo de 5 % del tope | `riesgo_contrato` |
+| RIE-006 | Empresas recién creadas | Contratos y monto con R7 activa | `riesgo_contrato` |
+
 ## Preguntas
 
-Las 22 preguntas y sus consultas están en [`sql/analytics`](../sql/analytics/README.md): cinco de gasto, tres de modalidad, cuatro de proveedores, dos de instituciones, tres de tiempo, dos de señales y tres escenarios.
+Las 28 preguntas y sus consultas están en [`sql/analytics`](../sql/analytics/README.md): cinco de gasto, tres de modalidad, cuatro de proveedores, dos de instituciones, tres de tiempo, dos de señales, tres escenarios y seis de [auditoría](08_Risk_Signals_Methodology.md).
 
 ## Cómo leer una señal
 

@@ -1,8 +1,10 @@
 # 06 · Calidad y validación
 
+> **Esta página describe la validación de la primera versión, basada en el CSV.** Las 14 reglas actuales están en [`nb_06_calidad`](../src/quality/nb_06_calidad.ipynb), que además concilia la API con el CSV. Sus resultados se agregarán al terminar la primera carga.
+
 ## Reglas automáticas
 
-Están en [`nb_04_calidad`](../src/quality/nb_04_calidad.ipynb) y se guardan en `quality.resultados_dq`.
+Están en `nb_04_calidad` (historial del repositorio) y se guardan en `quality.resultados_dq`.
 
 | ID | Regla | Severidad | Máximo |
 |---|---|---|---|
@@ -28,7 +30,7 @@ El Job completó las cinco tareas en 2 min 56 s con las 698,307 filas.
 
 ## Cifras de control
 
-Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline, y se comparan en [`nb_06_validacion_independiente`](../src/quality/nb_06_validacion_independiente.ipynb). Coinciden **15 de 15**.
+Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline, y se comparan en `nb_06_validacion_independiente` (historial del repositorio). Coinciden **15 de 15**.
 
 | Control | Perfilado | Databricks |
 |---|---|---|
@@ -50,4 +52,4 @@ Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline, y s
 
 ## Prueba local
 
-`python tests/prueba_local.py` ejecuta los notebooks sin cambios en Spark y Delta, con 6,001 filas **sintéticas** que incluyen defectos conocidos (monto inválido, fecha vacía, contrato repetido y modalidad desconocida). Corre el pipeline dos veces para comprobar que no duplica. Requiere `pyspark==4.0.1` y `delta-spark==4.0.0`.
+`python tests/prueba_local.py` ejecuta los notebooks sin cambios en Spark y Delta, con una API simulada y unos 5,000 contratos **sintéticos**, incluidos casos con señales conocidas. Corre el pipeline dos veces para comprobar la carga incremental. Requiere `pyspark==4.0.1` y `delta-spark==4.0.0`.

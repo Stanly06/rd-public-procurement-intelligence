@@ -33,9 +33,10 @@ Esta plataforma lo convierte en un modelo confiable que responde cuánto se cont
 
 1. Cargar el 100 % de las filas publicadas y explicar cada fila rechazada.
 2. Publicar un modelo estrella con una sola definición por KPI.
-3. Responder 22 preguntas de negocio con SQL reproducible.
+3. Responder 28 preguntas de negocio con SQL reproducible.
 4. Separar siempre hechos, señales e hipótesis.
-5. Alimentar un informe de Power BI desde la capa Oro.
+5. Señalar qué contratos conviene auditar primero, sin acusar a nadie.
+6. Alimentar un informe de Power BI desde la capa Oro.
 
 ## 4. Usuarios
 
@@ -53,14 +54,15 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 
 | ID | Requerimiento | Dónde se cumple |
 |---|---|---|
-| RF-01 | Intentar la descarga oficial y aceptar una carga manual | `nb_01_bronze_adjudicaciones` |
-| RF-02 | No cargar dos veces el mismo archivo (SHA-256) | `nb_01_bronze_adjudicaciones` |
-| RF-03 | Guardar los datos originales sin cambios | `bronze.adjudicaciones` |
+| RF-01 | Descargar los datos de la API oficial cada semana | `nb_01_bronze_api` |
+| RF-02 | Leer solo lo reciente y actualizar lo que cambió, sin duplicar | `nb_01_bronze_api` |
+| RF-03 | Guardar los datos originales sin cambios | `bronze.api_*` |
 | RF-04 | Extraer institución y modalidad del código de proceso | `nb_02_silver_contratos` |
 | RF-05 | Guardar las filas rechazadas con su motivo | `quality.contratos_rechazados` |
 | RF-06 | Modelo estrella y tablas de KPI | `nb_03_gold_modelo` |
-| RF-07 | Detener el pipeline si falla una regla crítica | `nb_04_calidad` |
+| RF-07 | Detener el pipeline si falla una regla crítica | `nb_06_calidad` |
 | RF-08 | Responder las preguntas de negocio en SQL | `nb_05_preguntas_negocio`, `sql/analytics/` |
+| RF-10 | Calcular señales de riesgo explicables por contrato e institución | `nb_04_gold_riesgo` |
 | RF-09 | Informe interactivo | `powerbi/` (planificado) |
 
 ## 6. Requerimientos no funcionales
@@ -77,7 +79,7 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 
 **Incluido:** contratos publicados por la DGCP desde 2015, en las cinco áreas de KPI y los escenarios hipotéticos.
 
-**Fuera de alcance:** pagos realizados, ofertas perdedoras, precios unitarios, beneficiarios finales y conclusiones legales. El archivo no trae esos datos.
+**Fuera de alcance:** pagos realizados, precios unitarios, beneficiarios finales y conclusiones legales. El archivo no trae esos datos.
 
 ## 8. Supuestos y restricciones
 
@@ -85,8 +87,7 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 - Los montos son nominales: no están ajustados por inflación.
 - 2015 y 2026 son años parciales y no se comparan con años completos.
 - La Ley 47-25 rige las compras públicas desde enero de 2026, así que las modalidades pueden cambiar desde esa fecha.
-- El servidor de la DGCP responde 403 a las descargas automáticas (comprobado el 20 de diciembre de 2026), así que el CSV se sube a mano.
-- El archivo complementario de procesos respondió con error 403 el 20 de diciembre de 2026 y no se usa.
+- El CSV responde 403 a las descargas automáticas. Por eso la ingesta usa la API oficial de datos abiertos, que es pública y no pide clave.
 
 ## 9. Criterios de éxito
 
@@ -95,5 +96,5 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 | Bronce = Plata + rechazados | Diferencia 0 |
 | Filas rechazadas | ≤ 1 % |
 | Reglas críticas de calidad | Todas pasan |
-| Preguntas respondidas | 22 de 22 |
+| Preguntas respondidas | 28 de 28 |
 | Totales del pipeline contra el perfilado independiente | Iguales (ver [documento 06](06_Data_Quality.md)) |
