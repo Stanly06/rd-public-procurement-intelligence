@@ -1,23 +1,29 @@
 {
   "name": "rd_public_procurement_pipeline",
+  "description": "Cada lunes: API de la DGCP, Bronce, Plata, Oro, señales de riesgo y calidad. Las rutas y el aviso por correo los completa nb_01_desplegar_job.",
   "max_concurrent_runs": 1,
-  "timeout_seconds": 7200,
+  "timeout_seconds": 14400,
+  "schedule": {
+    "quartz_cron_expression": "0 37 5 ? * MON",
+    "timezone_id": "America/Santo_Domingo",
+    "pause_status": "UNPAUSED"
+  },
   "tasks": [
     {
       "task_key": "setup",
       "notebook_task": {
-        "notebook_path": "/Workspace/Users/sffernandez06@gmail.com/rd-public-procurement-intelligence/src/setup/nb_00_setup",
+        "notebook_path": "/Workspace/REPOSITORIO/src/setup/nb_00_setup",
         "source": "WORKSPACE"
       },
-      "timeout_seconds": 1800
+      "timeout_seconds": 900
     },
     {
       "task_key": "bronce",
       "notebook_task": {
-        "notebook_path": "/Workspace/Users/sffernandez06@gmail.com/rd-public-procurement-intelligence/src/bronze/nb_01_bronze_adjudicaciones",
+        "notebook_path": "/Workspace/REPOSITORIO/src/bronze/nb_01_bronze_api",
         "source": "WORKSPACE"
       },
-      "timeout_seconds": 1800,
+      "timeout_seconds": 7200,
       "depends_on": [
         {
           "task_key": "setup"
@@ -27,7 +33,7 @@
     {
       "task_key": "plata",
       "notebook_task": {
-        "notebook_path": "/Workspace/Users/sffernandez06@gmail.com/rd-public-procurement-intelligence/src/silver/nb_02_silver_contratos",
+        "notebook_path": "/Workspace/REPOSITORIO/src/silver/nb_02_silver_contratos",
         "source": "WORKSPACE"
       },
       "timeout_seconds": 1800,
@@ -40,7 +46,7 @@
     {
       "task_key": "oro",
       "notebook_task": {
-        "notebook_path": "/Workspace/Users/sffernandez06@gmail.com/rd-public-procurement-intelligence/src/gold/nb_03_gold_modelo",
+        "notebook_path": "/Workspace/REPOSITORIO/src/gold/nb_03_gold_modelo",
         "source": "WORKSPACE"
       },
       "timeout_seconds": 1800,
@@ -51,15 +57,28 @@
       ]
     },
     {
-      "task_key": "calidad",
+      "task_key": "riesgo",
       "notebook_task": {
-        "notebook_path": "/Workspace/Users/sffernandez06@gmail.com/rd-public-procurement-intelligence/src/quality/nb_04_calidad",
+        "notebook_path": "/Workspace/REPOSITORIO/src/gold/nb_04_gold_riesgo",
         "source": "WORKSPACE"
       },
       "timeout_seconds": 1800,
       "depends_on": [
         {
           "task_key": "oro"
+        }
+      ]
+    },
+    {
+      "task_key": "calidad",
+      "notebook_task": {
+        "notebook_path": "/Workspace/REPOSITORIO/src/quality/nb_06_calidad",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 1800,
+      "depends_on": [
+        {
+          "task_key": "riesgo"
         }
       ]
     }

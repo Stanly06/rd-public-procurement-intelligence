@@ -26,3 +26,9 @@ Cada archivo responde una pregunta de negocio sobre las tablas Oro. También est
 | P20 | Hipótesis: ¿cuánto se ahorraría si parte de la excepción se licitara? (supuestos: 10 % trasladado, 5 % de ahorro) | ESC-001 | [`P20_escenarios.sql`](P20_escenarios.sql) |
 | P21 | Hipótesis: ¿cuántos trámites se evitarían agrupando las compras directas repetidas? | ESC-002 | [`P21_escenarios.sql`](P21_escenarios.sql) |
 | P22 | Hipótesis: ¿cambian las conclusiones si los montos extremos fueran errores? | ESC-003 | [`P22_escenarios.sql`](P22_escenarios.sql) |
+| P23 | ¿Con qué frecuencia aparece cada señal de riesgo? | RIE-001 | [`P23_auditoria.sql`](P23_auditoria.sql) |
+| P24 | ¿Qué instituciones tienen mayor proporción de contratos con tres señales o más (mínimo 100 contratos, último año completo)? | RIE-002 | [`P24_auditoria.sql`](P24_auditoria.sql) |
+| P25 | ¿Dónde hay más contratos de procesos con un solo oferente (mínimo 50 evaluados)? | RIE-003 | [`P25_auditoria.sql`](P25_auditoria.sql) |
+| P26 | ¿Qué expedientes conviene revisar primero? | RIE-004 | [`P26_auditoria.sql`](P26_auditoria.sql) |
+| P27 | ¿Se acumulan contratos justo debajo del tope de cada modalidad en 2025? | RIE-005 | [`P27_auditoria.sql`](P27_auditoria.sql) |
+| P28 | ¿Cuánto ganan las empresas recién creadas? | RIE-006 | [`P28_auditoria.sql`](P28_auditoria.sql) |

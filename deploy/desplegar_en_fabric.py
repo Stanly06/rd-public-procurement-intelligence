@@ -4,8 +4,8 @@ import json, urllib.request
 
 REPO = "https://raw.githubusercontent.com/Stanly06/rd-public-procurement-intelligence/main/src/"
 LAKEHOUSE = "lh_compras_publicas"
-NOTEBOOKS = ["setup/nb_00_setup", "bronze/nb_01_bronze_adjudicaciones", "silver/nb_02_silver_contratos",
-             "gold/nb_03_gold_modelo", "quality/nb_04_calidad", "analytics/nb_05_preguntas_negocio", "orchestration/nb_99_pipeline"]
+NOTEBOOKS = ["setup/nb_00_setup", "bronze/nb_01_bronze_api", "silver/nb_02_silver_contratos",
+             "gold/nb_03_gold_modelo", "gold/nb_04_gold_riesgo", "quality/nb_06_calidad", "analytics/nb_05_preguntas_negocio", "orchestration/nb_99_pipeline"]
 
 if LAKEHOUSE not in [l.displayName for l in notebookutils.lakehouse.list()]:
     notebookutils.lakehouse.create(LAKEHOUSE, "Compras públicas de RD (DGCP)", {"enableSchemas": True})
