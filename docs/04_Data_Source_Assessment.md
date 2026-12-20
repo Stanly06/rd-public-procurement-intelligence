@@ -1,33 +1,45 @@
 # 04 · Evaluación de la fuente
 
+## Fuente principal: API de datos abiertos de la DGCP
+
 | Atributo | Detalle |
 |---|---|
-| Conjunto | [Estadísticas de adjudicaciones transadas por el SECP, 2015–2026](https://datos.gob.do/dataset/adjudicaciones-secp) |
+| Servicio | [API de datos abiertos](https://datosabiertos.dgcp.gob.do/datos-abiertos/apidgcp/docs), versión 1 |
 | Institución | Dirección General de Contrataciones Públicas (DGCP) |
+| Acceso | Público, sin clave |
+| Formato | JSON paginado, hasta 1,000 registros por página |
+| Actualización | Continua. El 20 de diciembre de 2026 la API ya incluía contratos del 18 de diciembre |
+| Frecuencia del proyecto | Semanal, lunes a las 5:37 a. m. (Santo Domingo) |
+
+| Recurso | Registros informados por la API (20 dic. 2026) | Carga | Campos que se guardan |
+|---|---:|---|---|
+| `unidades_compra` | 774 | Completa | Código, nombre, sigla, tipo, estado |
+| `proveedores` | 139,589 | Completa | RPE, tipo de persona, MIPYME, provincia, fechas de creación y registro |
+| `contratos` | 756,308 | Incremental | Código, proceso, estado, fechas, divisa, monto, descripción, unidad de compra, RPE, razón social, enlace |
+| `procesos` | unos 656,000 | Incremental | Código, modalidad, tipo de excepción, título, monto estimado, fechas, objeto, enlace |
+| `ofertas` | unos 1,539,000 | Incremental | Proceso, RPE, valor, estado y evaluación |
+
+La carga incremental vuelve a leer los últimos 180 días, porque los estados cambian después de la adjudicación.
+
+### Comportamientos que el pipeline tiene en cuenta
+
+1. **Páginas dañadas.** `/proveedores` responde 500 en algunas páginas. El catálogo se toma del archivo `/tablas/proveedores`; en los demás recursos, la página se divide hasta aislar la ficha que falla.
+2. **Páginas lentas.** Las más profundas tardan hasta unos 14 segundos. Se usan solo 4 descargas en paralelo para no cargar el servicio.
+3. **Fechas en UTC.** Se convierten a hora dominicana en Plata.
+4. **Datos de contacto.** El catálogo de proveedores trae contactos y documentos. Se descartan antes de escribir.
+5. **Cargas incompletas.** Si una carga completa trae menos del 98 % de lo que informa la API, el proceso se detiene.
+
+## Fuente de contraste: CSV de datos.gob.do
+
+| Atributo | Detalle |
+|---|---|
+| Conjunto | [Estadísticas de adjudicaciones transadas por el SECP](https://datos.gob.do/dataset/adjudicaciones-secp) |
 | Licencia | Open Database License (ODbL) |
-| Formato | CSV, UTF-8, separado por comas, 13 columnas, unos 105 MB |
-| Filas | 698,307 |
-| Cobertura | 31 de marzo de 2015 a 30 de junio de 2026 |
-| Actualización | El portal registra un cambio el 21 de julio de 2026; la frecuencia no está confirmada |
+| Filas | 698,307, del 31 de marzo de 2015 al 30 de junio de 2026 |
+| Uso | Opcional, solo para conciliar con la API (`nb_90_csv_conciliacion`) |
 
-## Columnas
+El portal responde 403 a las descargas automáticas de este archivo, así que se sube a mano. Su perfilado dejó tres hallazgos que siguen vigentes:
 
-| Columna | Uso | Observación |
-|---|---|---|
-| `CODIGO_CONTRATO` | Clave | Sin repetidos |
-| `CODIGO_PROCESO` | Origen de institución y modalidad | `INSTITUCIÓN-ÁREA-MODALIDAD-AÑO-NÚMERO` |
-| `ESTADO_CONTRATO` | Vigencia | 10 estados; 44,738 cancelados |
-| `FECHA_` / `HORA_ADJUDICACION` | Tiempo | Hora local |
-| `VALOR_CONTRATADO` | Monto | 199 filas en cero |
-| `MONEDA` | Filtro | DOP salvo 260 contratos (USD, EUR, GBP) |
-| `FECHA_` / `HORA_CREACION_CONTRATO` | Tiempo | Todo indica que está en UTC |
-| `OBJETO_CONTRATO` | Dimensión | `N/A` en 31,386 filas |
-| `RPE` | Clave del proveedor | Registro de Proveedores del Estado |
-| `RAZON_SOCIAL`, `NUMERO_DOCUMENTO` | Proveedor | 60,620 filas con documento de 11 dígitos (personas físicas) |
-
-## Hallazgos del perfilado
-
-1. **Diferencia horaria.** En el 91 % de las filas, la creación va entre 3.9 y 5 horas por delante de la adjudicación. Es lo esperable si una está en UTC y la otra en hora dominicana (UTC−4). Corregida, la mediana baja a unos 2 minutos. Es una inferencia: la DGCP no lo documenta.
-2. **Montos extremos.** Hay 18 contratos de RD$10,000 millones o más; 11 no están cancelados. Uno cancelado registra RD$103,700 millones.
-3. **Modalidad.** El patrón del código reconoce el 100 % de las filas. Nueve siglas tienen el nombre confirmado y el resto figura como `nombre_validado = no`.
-4. **Institución.** Se obtienen 673 prefijos distintos. Algunos pueden ser la misma institución con otra sigla; falta la tabla de equivalencias.
+1. **Montos extremos.** Hay 18 contratos de RD$10,000 millones o más; 11 no están cancelados. Uno cancelado registra RD$103,700 millones.
+2. **Diferencia horaria.** En el 91 % de las filas, la creación va entre 3.9 y 5 horas por delante de la adjudicación. Coincide con una fecha en UTC y otra en hora local.
+3. **Modalidad.** El patrón del código de proceso reconoce el 100 % de las filas.
