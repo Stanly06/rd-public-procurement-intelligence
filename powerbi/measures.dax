@@ -1,0 +1,12 @@
+-- Medidas base sobre el modelo estrella Oro
+Monto Contratado = CALCULATE ( SUM ( fact_contratos[monto] ), fact_contratos[cuenta_en_kpi] = TRUE () )
+Contratos = CALCULATE ( COUNTROWS ( fact_contratos ), fact_contratos[cuenta_en_kpi] = TRUE () )
+Monto sin Extremos = CALCULATE ( [Monto Contratado], fact_contratos[es_monto_extremo] = FALSE () )
+Contrato Mediano = CALCULATE ( MEDIAN ( fact_contratos[monto] ), fact_contratos[cuenta_en_kpi] = TRUE () )
+Proveedores = CALCULATE ( DISTINCTCOUNT ( fact_contratos[proveedor_key] ), fact_contratos[cuenta_en_kpi] = TRUE () )
+% Excepción = DIVIDE ( CALCULATE ( [Monto Contratado], dim_modalidad[grupo] = "Excepción" ), CALCULATE ( [Monto Contratado], REMOVEFILTERS ( dim_modalidad ) ) )
+% Competitivo = DIVIDE ( CALCULATE ( [Monto Contratado], dim_modalidad[grupo] = "Competitiva" ), CALCULATE ( [Monto Contratado], REMOVEFILTERS ( dim_modalidad ) ) )
+% Top 10 Proveedores = DIVIDE ( CALCULATE ( [Monto Contratado], TOPN ( 10, ALL ( dim_proveedor ), [Monto Contratado] ) ), CALCULATE ( [Monto Contratado], REMOVEFILTERS ( dim_proveedor ) ) )
+% Cancelados = DIVIDE ( CALCULATE ( COUNTROWS ( fact_contratos ), dim_estado[estado] = "Cancelado" ), COUNTROWS ( fact_contratos ) )
+Monto Año Anterior = CALCULATE ( [Monto Contratado], SAMEPERIODLASTYEAR ( dim_fecha[fecha] ) )
+Variación Anual % = DIVIDE ( [Monto Contratado] - [Monto Año Anterior], [Monto Año Anterior] )
