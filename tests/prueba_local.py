@@ -51,8 +51,8 @@ def correr(rel):
     for c in json.loads((RAIZ / "src" / (rel + ".ipynb")).read_text())["cells"]:
         if c["cell_type"] != "code": continue
         exec("".join(c["source"]), g)
-        if "parameters" in c["metadata"].get("tags", []): g.update(API=f"http://127.0.0.1:{srv.server_port}", DIR=str(T / "landing"), DIR_SPARK=str(T / "landing"), POR_PAGINA=100)
-PASOS = ["setup/nb_00_setup", "bronze/nb_01_bronze_api", "silver/nb_02_silver_contratos", "gold/nb_03_gold_modelo", "gold/nb_04_gold_riesgo", "quality/nb_06_calidad", "analytics/nb_05_preguntas_negocio"]
+        if "parameters" in c["metadata"].get("tags", []): g.update(API=f"http://127.0.0.1:{srv.server_port}", DIR=str(T / "landing"), DIR_SPARK=str(T / "landing"), POR_PAGINA=100, DESTINO=str(T / "web"))
+PASOS = ["setup/nb_00_setup", "bronze/nb_01_bronze_api", "silver/nb_02_silver_contratos", "gold/nb_03_gold_modelo", "gold/nb_04_gold_riesgo", "quality/nb_06_calidad", "exports/nb_07_exportar_web", "analytics/nb_05_preguntas_negocio"]
 for n in PASOS: print("==", n); correr(n)
 u = lambda s: spark.sql(s).first()[0]; f = lambda c: spark.sql(f"select * from gold.riesgo_contrato where codigo_contrato='{c}'").first()
 x = f(uno); assert (x.r1, x.r2, x.r3, x.r4, x.r7) == (1, 1, 1, 1, 1) and x.prioridad == "Alta", x
@@ -69,4 +69,5 @@ assert u("select count(*) from bronze.api_contratos") == antes + 1 and u(f"selec
 assert CUENTA["contratos"] - paginas < paginas, "la segunda carga no fue incremental"
 for q in sorted((RAIZ / "sql/analytics").glob("*.sql")): print(q.name, spark.sql(q.read_text()).count(), "filas")
 assert u("select count(*) from bronze.api_ofertas") >= len(D["ofertas"]) - 1, "se perdió más de la ficha dañada"
+e = json.loads((T / "web/compras_publicas.json").read_text()); assert all(e[k] for k in ["anual", "modalidad", "instituciones", "riesgo", "expedientes", "calidad"]) and "Empresa" not in json.dumps(e)
 print("TODO OK")

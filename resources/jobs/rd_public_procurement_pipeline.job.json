@@ -81,6 +81,19 @@
           "task_key": "riesgo"
         }
       ]
+    },
+    {
+      "task_key": "exportar_web",
+      "notebook_task": {
+        "notebook_path": "/Workspace/REPOSITORIO/src/exports/nb_07_exportar_web",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 1800,
+      "depends_on": [
+        {
+          "task_key": "calidad"
+        }
+      ]
     }
   ]
 }
