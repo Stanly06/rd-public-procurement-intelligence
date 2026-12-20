@@ -2,13 +2,13 @@
 
 **Plataforma de inteligencia de compras públicas de la República Dominicana**
 
-Proyecto de ingeniería de datos e inteligencia de negocios que convierte los datos abiertos de la Dirección General de Contrataciones Públicas (DGCP) en un modelo confiable, con arquitectura Medallion en **Microsoft Fabric**.
+Proyecto de ingeniería de datos e inteligencia de negocios que convierte los datos abiertos de la Dirección General de Contrataciones Públicas (DGCP) en un modelo confiable, con arquitectura Medallion en **Databricks**. Los notebooks también están preparados para Microsoft Fabric, aunque ahí no se han ejecutado.
 
-**Tecnologías:** Microsoft Fabric · Lakehouse · Delta Lake · PySpark · SQL · Power BI
+**Tecnologías:** Databricks (Free Edition) · Unity Catalog · Delta Lake · PySpark · SQL · Power BI
 
 [Documentación](docs/README.md) · [Requerimientos](docs/01_Business_Requirements_Document.md) · [KPI](docs/02_Business_Questions_KPI_Catalog.md) · [Hipótesis](docs/03_Hypotheses.md) · [Preguntas en SQL](sql/analytics/README.md)
 
-> **Estado: en construcción.** Los notebooks pasan la prueba local con datos sintéticos. La ejecución en Fabric con los datos reales y el informe de Power BI están pendientes.
+> **Estado: en construcción.** Los notebooks pasan la prueba local con datos sintéticos. La carga de los datos reales en Databricks y el informe de Power BI están pendientes.
 
 ## El problema
 
@@ -37,7 +37,7 @@ Son montos contratados y nominales, no pagos. Una señal indica dónde revisar, 
 
 ```mermaid
 flowchart LR
-    A[CSV oficial<br/>DGCP] -->|descarga + SHA-256| B[(Bronce<br/>texto original)]
+    A[CSV oficial<br/>DGCP] -->|carga + SHA-256| B[(Bronce<br/>texto original)]
     B -->|tipos, zona horaria,<br/>modalidad, privacidad| C[(Plata<br/>contratos)]
     B -.->|motivo| R[(Rechazados)]
     C --> D[(Oro<br/>modelo estrella + KPI)]
@@ -51,9 +51,10 @@ flowchart LR
 | Carpeta | Contenido |
 |---|---|
 | [`docs/`](docs/README.md) | BRD, KPI, hipótesis, fuente, modelo, calidad y despliegue |
-| [`src/`](src) | Siete notebooks: preparación, Bronce, Plata, Oro, calidad, preguntas y pipeline |
+| [`src/`](src) | Notebooks de preparación, Bronce, Plata, Oro, calidad y preguntas |
+| [`resources/jobs/`](resources/jobs/rd_public_procurement_pipeline.job.json) | Definición del Job de Databricks |
 | [`sql/analytics/`](sql/analytics/README.md) | Una consulta por pregunta de negocio |
-| [`deploy/`](deploy/desplegar_en_fabric.py) | Crea el Lakehouse y los notebooks en Fabric |
+| [`deploy/`](deploy/desplegar_en_fabric.py) | Opcional: despliegue en Fabric (sin ejecutar) |
 | [`tests/`](tests/prueba_local.py) | Prueba completa con datos sintéticos |
 | [`powerbi/`](powerbi/README.md) | Medidas DAX y diseño del informe |
 
@@ -64,7 +65,7 @@ flowchart LR
 | Negocio, KPI e hipótesis | Completa |
 | Perfilado de la fuente | Completa |
 | Notebooks Bronce, Plata, Oro y calidad | Completos; probados con datos sintéticos |
-| Ejecución en Fabric y validación | Pendiente |
+| Ejecución en Databricks y validación | En curso |
 | Nombres de instituciones y modalidades | Pendiente |
 | Informe de Power BI y plataforma web | Pendiente |
 

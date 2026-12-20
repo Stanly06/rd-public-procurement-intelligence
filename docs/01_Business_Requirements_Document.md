@@ -7,7 +7,7 @@
 | Versión | 1.0 |
 | Inicio | Diciembre de 2026 |
 | Responsable | Stanly Fernández |
-| Plataforma | Microsoft Fabric (Lakehouse, PySpark, SQL, Power BI) |
+| Plataforma | Databricks (Unity Catalog, PySpark, SQL) y Power BI |
 | Fuente | Dirección General de Contrataciones Públicas (DGCP), datos abiertos |
 | Tipo | Proyecto de portafolio; no es un producto de la DGCP |
 
@@ -53,7 +53,7 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 
 | ID | Requerimiento | Dónde se cumple |
 |---|---|---|
-| RF-01 | Descargar el archivo oficial o aceptar una carga manual | `nb_01_bronze_adjudicaciones` |
+| RF-01 | Intentar la descarga oficial y aceptar una carga manual | `nb_01_bronze_adjudicaciones` |
 | RF-02 | No cargar dos veces el mismo archivo (SHA-256) | `nb_01_bronze_adjudicaciones` |
 | RF-03 | Guardar los datos originales sin cambios | `bronze.adjudicaciones` |
 | RF-04 | Extraer institución y modalidad del código de proceso | `nb_02_silver_contratos` |
@@ -70,7 +70,7 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 | RNF-01 | **Privacidad:** los documentos de identidad no salen de Bronce y los nombres de personas físicas no llegan a Plata ni a Oro |
 | RNF-02 | **Idempotencia:** ejecutar el pipeline dos veces da el mismo resultado |
 | RNF-03 | **Trazabilidad:** cada fila de Bronce conserva archivo, huella y fecha de carga |
-| RNF-04 | **Portabilidad:** PySpark y Delta estándar, para poder mover el proyecto a Databricks |
+| RNF-04 | **Portabilidad:** PySpark y Delta estándar, para poder llevar el proyecto a Microsoft Fabric |
 | RNF-05 | **Lenguaje responsable:** una señal nunca se presenta como prueba de irregularidad |
 
 ## 7. Alcance
@@ -85,7 +85,7 @@ Los usuarios son potenciales, porque es un caso de portafolio.
 - Los montos son nominales: no están ajustados por inflación.
 - 2015 y 2026 son años parciales y no se comparan con años completos.
 - La Ley 47-25 rige las compras públicas desde enero de 2026, así que las modalidades pueden cambiar desde esa fecha.
-- La prueba gratuita de Fabric dura 60 días.
+- El servidor de la DGCP responde 403 a las descargas automáticas (comprobado el 20 de diciembre de 2026), así que el CSV se sube a mano.
 - El archivo complementario de procesos respondió con error 403 el 20 de diciembre de 2026 y no se usa.
 
 ## 9. Criterios de éxito

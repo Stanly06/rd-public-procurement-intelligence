@@ -21,9 +21,9 @@ Están en [`nb_04_calidad`](../src/quality/nb_04_calidad.ipynb) y se guardan en 
 
 ## Cifras de control
 
-Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline. La ejecución en Fabric debe reproducirlas con el mismo archivo.
+Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline. La ejecución en Databricks debe reproducirlas con el mismo archivo.
 
-| Control | Valor esperado | Resultado en Fabric |
+| Control | Valor esperado | Resultado en Databricks |
 |---|---|---|
 | Filas en Bronce | 698,307 | Pendiente |
 | Contratos en el universo de KPI | 653,295 | Pendiente |

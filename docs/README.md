@@ -7,5 +7,5 @@
 | 03 | [Hipótesis y escenarios](03_Hypotheses.md) | Completo, con cifras del perfilado |
 | 04 | [Evaluación de la fuente](04_Data_Source_Assessment.md) | Completo |
 | 05 | [Modelo de datos](05_Data_Model.md) | Completo |
-| 06 | [Calidad y validación](06_Data_Quality.md) | Falta validar en Fabric |
-| 07 | [Despliegue en Fabric](07_Fabric_Deployment.md) | Falta ejecutar |
+| 06 | [Calidad y validación](06_Data_Quality.md) | Falta validar con los datos reales |
+| 07 | [Despliegue](07_Deployment.md) | Databricks en curso |
