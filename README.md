@@ -8,7 +8,7 @@ Proyecto de ingeniería de datos e inteligencia de negocios que convierte los da
 
 [Documentación](docs/README.md) · [Requerimientos](docs/01_Business_Requirements_Document.md) · [KPI](docs/02_Business_Questions_KPI_Catalog.md) · [Hipótesis](docs/03_Hypotheses.md) · [Preguntas en SQL](sql/analytics/README.md)
 
-> **Estado: en construcción.** Los notebooks pasan la prueba local con datos sintéticos. La carga de los datos reales en Databricks y el informe de Power BI están pendientes.
+> **Estado: pipeline en operación.** Databricks procesó los 698,307 contratos y los resultados coinciden en 15 de 15 [controles independientes](docs/06_Data_Quality.md). Faltan el informe de Power BI y la plataforma web. La carga del CSV es manual, porque la fuente bloquea las descargas automáticas.
 
 ## El problema
 
@@ -64,8 +64,9 @@ flowchart LR
 |---|---|
 | Negocio, KPI e hipótesis | Completa |
 | Perfilado de la fuente | Completa |
-| Notebooks Bronce, Plata, Oro y calidad | Completos; probados con datos sintéticos |
-| Ejecución en Databricks y validación | En curso |
+| Notebooks Bronce, Plata, Oro y calidad | Completos |
+| Ejecución en Databricks y validación | Completa |
+| 22 preguntas en SQL | Completas, con datos reales |
 | Nombres de instituciones y modalidades | Pendiente |
 | Informe de Power BI y plataforma web | Pendiente |
 

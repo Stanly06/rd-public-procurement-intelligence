@@ -19,18 +19,34 @@ Están en [`nb_04_calidad`](../src/quality/nb_04_calidad.ipynb) y se guardan en 
 | DQ-11 | Montos extremos vigentes | Aviso | 0 |
 | DQ-12 | Días desde la última adjudicación | Aviso | 120 |
 
+## Resultado en Databricks (20 de diciembre de 2026)
+
+El Job completó las cinco tareas en 2 min 56 s con las 698,307 filas.
+
+- **Reglas críticas:** 8 de 8 pasan. Ninguna fila rechazada.
+- **Avisos:** 2 de 4 pasan. Quedan abiertos DQ-11 (11 contratos vigentes de RD$10,000 millones o más por revisar) y DQ-12 (173 días desde la última adjudicación publicada).
+
 ## Cifras de control
 
-Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline. La ejecución en Databricks debe reproducirlas con el mismo archivo.
+Se calcularon con JavaScript directamente sobre el CSV, aparte del pipeline, y se comparan en [`nb_06_validacion_independiente`](../src/quality/nb_06_validacion_independiente.ipynb). Coinciden **15 de 15**.
 
-| Control | Valor esperado | Resultado en Databricks |
+| Control | Perfilado | Databricks |
 |---|---|---|
-| Filas en Bronce | 698,307 | Pendiente |
-| Contratos en el universo de KPI | 653,295 | Pendiente |
-| Monto total | RD$1,658,200 millones | Pendiente |
-| Contratos en 2025 | 87,782 | Pendiente |
-| Top 10 en 2025 | 40.8 % | Pendiente |
-| Grupos de compras repetidas | 14,931 | Pendiente |
+| Filas en Bronce | 698,307 | 698,307 |
+| Filas rechazadas | 0 | 0 |
+| Contratos en KPI | 653,295 | 653,295 |
+| Monto total (miles de millones de RD$) | 1,658.2 | 1,658.19 |
+| Contratos en 2025 | 87,782 | 87,782 |
+| Monto en 2025 (miles de millones de RD$) | 323.7 | 323.68 |
+| % top 10 en 2025 | 40.8 | 40.84 |
+| % top 100 en 2025 | 63.0 | 62.99 |
+| HHI en 2025 | 407 | 406.70 |
+| % de diciembre en 2021 | 27.4 | 27.38 |
+| Proveedores nuevos en 2025 | 2,993 | 2,993 |
+| Grupos de compras repetidas | 14,931 | 14,931 |
+| Contratos repetidos | 61,956 | 61,956 |
+| Instituciones dependientes en 2025 | 21 | 21 |
+| Excepción en 2025 (miles de millones de RD$) | 45.7 | 45.72 |
 
 ## Prueba local
 
